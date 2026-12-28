@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Buzz-Cut rear view skin fade lookbook portrait">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#90908E"/>
+      <stop offset="55%" stop-color="#8C8C8A"/>
+      <stop offset="100%" stop-color="#848482"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#22252C"/>
+      <stop offset="100%" stop-color="#111317"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="0.15" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#605C58"/>
+      <stop offset="50%" stop-color="#4F4C49"/>
+      <stop offset="100%" stop-color="#3B3937"/>
+    </linearGradient>
+    <linearGradient id="skinFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#141519" stop-opacity="1"/>
+      <stop offset="42%" stop-color="#17181C" stop-opacity="1"/>
+      <stop offset="62%" stop-color="#262629" stop-opacity="0.92"/>
+      <stop offset="78%" stop-color="#3E3C3B" stop-opacity="0.58"/>
+      <stop offset="90%" stop-color="#4F4C49" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#4F4C49" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="crownSheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#B0B4BE" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#B0B4BE" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="rearHeadClip">
+      <path d="M336 890 C338 804 332 738 314 674 C280 586 266 462 294 360 C326 258 405 228 450 228 C495 228 574 258 606 360 C634 462 620 586 586 674 C568 738 562 804 564 890 C492 914 408 914 336 890 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="900" height="1200" fill="url(#bg)"/>
+
+  <!-- Symmetrical wide shoulders & matte black crew neck -->
+  <path d="M62 1205 C90 992 194 904 332 868 C408 892 492 892 568 868 C706 904 810 992 838 1205 Z" fill="url(#shirt)"/>
+
+  <!-- Symmetrical rear ears -->
+  <path d="M282 508 C252 516 246 564 264 610 C276 620 292 606 294 552 Z" fill="#4A4744"/>
+  <path d="M618 508 C648 516 654 564 636 610 C624 620 608 606 606 552 Z" fill="#3F3D3B"/>
+
+  <!-- Direct rear head & neck silhouette -->
+  <path d="M336 890 C338 804 332 738 314 674 C280 586 266 462 294 360 C326 258 405 228 450 228 C495 228 574 258 606 360 C634 462 620 586 586 674 C568 738 562 804 564 890 C492 914 408 914 336 890 Z" fill="url(#skin)"/>
+
+  <!-- Seamless precision skin-fade buzz cut -->
+  <g clip-path="url(#rearHeadClip)">
+    <rect x="250" y="220" width="400" height="465" fill="url(#skinFade)"/>
+    <ellipse cx="450" cy="268" rx="145" ry="62" fill="url(#crownSheen)"/>
+  </g>
+</svg>

@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200" viewBox="0 0 900 1200" role="img" aria-label="Modern Mullet 3/4 right profile lookbook portrait">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#90908E"/>
+      <stop offset="55%" stop-color="#8C8C8A"/>
+      <stop offset="100%" stop-color="#848482"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#22252C"/>
+      <stop offset="100%" stop-color="#111317"/>
+    </linearGradient>
+    <linearGradient id="skin" x1="1" y1="0.2" x2="0" y2="0.8">
+      <stop offset="0%" stop-color="#66625E"/>
+      <stop offset="55%" stop-color="#4D4A47"/>
+      <stop offset="100%" stop-color="#3A3836"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="0.8" y1="0" x2="0.1" y2="1">
+      <stop offset="0%" stop-color="#26282E"/>
+      <stop offset="65%" stop-color="#15161A"/>
+      <stop offset="100%" stop-color="#0E0F12"/>
+    </linearGradient>
+    <radialGradient id="burstFade" cx="0.5" cy="0.52" r="0.5">
+      <stop offset="0%" stop-color="#565350" stop-opacity="0.9"/>
+      <stop offset="52%" stop-color="#4D4A47" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#15161A" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="mulletClip">
+      <path d="M578 362 C600 324 574 264 524 236 C488 212 456 226 430 214 C392 206 364 236 338 240 C296 260 270 318 262 388 C252 466 262 550 254 636 C248 706 260 774 286 818 C312 796 322 778 336 804 C354 776 366 736 376 686 C386 642 390 594 392 548 C396 502 418 482 452 484 C476 486 492 514 498 546 C508 494 518 444 540 404 C558 382 570 372 578 362 Z"/>
+    </clipPath>
+  </defs>
+
+  <rect width="900" height="1200" fill="url(#bg)"/>
+
+  <!-- 3/4 right angled shoulders & matte black crew neck -->
+  <path d="M92 1205 C128 992 224 902 355 864 L536 874 C668 912 748 1016 790 1205 Z" fill="url(#shirt)"/>
+
+  <!-- 3/4 right profile head & crisp jawline -->
+  <path d="M345 888 C350 816 355 756 344 690 C315 595 304 465 342 360 C392 275 514 274 574 355 C596 396 602 438 600 474 C616 512 636 548 632 570 C626 586 608 592 606 606 C612 622 606 646 602 668 C600 694 586 718 560 730 C536 746 522 795 524 886 C465 912 395 912 345 888 Z" fill="url(#skin)"/>
+
+  <!-- Subtle 3/4 rim light -->
+  <path d="M574 356 C596 398 602 438 600 474 C614 508 634 546 631 568" fill="none" stroke="#9C9894" stroke-width="2.5" stroke-linecap="round" opacity="0.52"/>
+
+  <!-- Textured Modern Mullet with feathered layered nape -->
+  <path d="M578 362 C600 324 574 264 524 236 C488 212 456 226 430 214 C392 206 364 236 338 240 C296 260 270 318 262 388 C252 466 262 550 254 636 C248 706 260 774 286 818 C312 796 322 778 336 804 C354 776 366 736 376 686 C386 642 390 594 392 548 C396 502 418 482 452 484 C476 486 492 514 498 546 C508 494 518 444 540 404 C558 382 570 372 578 362 Z" fill="url(#hair)"/>
+
+  <!-- Burst-fade around ear + subtle layered matte texture highlights -->
+  <g clip-path="url(#mulletClip)">
+    <ellipse cx="436" cy="548" rx="92" ry="102" fill="url(#burstFade)"/>
+    <path d="M540 274 C482 248 414 258 355 294" fill="none" stroke="#8C909C" stroke-width="4" stroke-linecap="round" opacity="0.20"/>
+    <path d="M510 312 C446 286 376 304 314 356" fill="none" stroke="#8C909C" stroke-width="3" stroke-linecap="round" opacity="0.16"/>
+    <path d="M326 434 C298 512 292 600 298 712" fill="none" stroke="#8C909C" stroke-width="3" stroke-linecap="round" opacity="0.16"/>
+    <path d="M354 495 C336 574 332 650 326 745" fill="none" stroke="#8C909C" stroke-width="2.4" stroke-linecap="round" opacity="0.13"/>
+  </g>
+
+  <!-- Ear framed cleanly in burst-fade arch -->
+  <path d="M434 515 C406 516 398 562 416 606 C428 614 446 598 446 548 C446 528 442 518 434 515 Z" fill="#464341"/>
+  <path d="M426 528 C412 532 410 558 418 580 C424 592 432 588 434 574" fill="none" stroke="#312F2E" stroke-width="2.6" stroke-linecap="round"/>
+</svg>
