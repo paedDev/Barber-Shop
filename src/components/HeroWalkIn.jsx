@@ -12,31 +12,32 @@ const smoothstep = (edge0, edge1, x) => {
   return t * t * (3 - 2 * t);
 };
 
-// Optical-dolly focal point and consecutive zoom ratios matching walkin frame crops (1.35x, 1.85x, 2.55x)
-const VANISH_X = 0.5;
-const VANISH_Y = 0.57;
-const SEG_RATIOS = [1.35, 1.3704, 1.3784];
+// 1.064 base overscan prevents edge gaps while Layer 2 enters at scale 0.94
+const COVER_OVERSCAN = 1.064;
 
-function drawCoverSource(ctx, src, srcW, srcH, viewW, viewH, scale, alpha) {
-  if (!srcW || !srcH || alpha <= 0.001) return;
-  const baseScale = Math.max(viewW / srcW, viewH / srcH);
-  const drawW = srcW * baseScale * scale;
-  const drawH = srcH * baseScale * scale;
-  const dx = viewW * VANISH_X - drawW * VANISH_X;
-  const dy = viewH * VANISH_Y - drawH * VANISH_Y;
+function drawCover(ctx, img, viewW, viewH, scale, alpha, vx, vy) {
+  if (!img?.complete || !img.naturalWidth || !img.naturalHeight || alpha <= 0.001) return;
+  const baseScale = Math.max(viewW / img.naturalWidth, viewH / img.naturalHeight) * COVER_OVERSCAN;
+  const drawW = img.naturalWidth * baseScale * scale;
+  const drawH = img.naturalHeight * baseScale * scale;
+  const dx = viewW * vx - drawW * vx;
+  const dy = viewH * vy - drawH * vy;
 
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.drawImage(src, dx, dy, drawW, drawH);
+  ctx.drawImage(img, dx, dy, drawW, drawH);
   ctx.restore();
 }
 
 function drawVignette(ctx, w, h) {
-  const cx = w * 0.5;
-  const cy = h * 0.48;
-  const innerR = Math.min(w, h) * 0.34;
-  const outerR = Math.max(w, h) * 0.78;
-  const grad = ctx.createRadialGradient(cx, cy, innerR, cx, cy, outerR);
+  const grad = ctx.createRadialGradient(
+    w * 0.5,
+    h * 0.48,
+    Math.min(w, h) * 0.34,
+    w * 0.5,
+    h * 0.48,
+    Math.max(w, h) * 0.78,
+  );
   grad.addColorStop(0, 'rgba(210, 166, 90, 0.03)');
   grad.addColorStop(0.55, 'rgba(15, 20, 30, 0.08)');
   grad.addColorStop(1, 'rgba(10, 12, 18, 0.44)');
@@ -51,7 +52,8 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
   const videoRef = useRef(null);
   const cueRef = useRef(null);
 
-  const imagesRef = useRef([]);
+  const starterImgRef = useRef(null);
+  const midpointImgRef = useRef(null);
   const progressRef = useRef(0);
   const sizeRef = useRef({ w: 0, h: 0 });
   const metricsCbRef = useRef(onScrollMetrics);
@@ -74,7 +76,7 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
 
     let disposed = false;
 
-    const render = (p) => {
+    const renderCanvas = (p) => {
       const { w, h } = sizeRef.current;
       if (!w || !h) return;
 
@@ -82,55 +84,43 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
       ctx.fillStyle = '#0F141E';
       ctx.fillRect(0, 0, w, h);
 
-      const video = videoRef.current;
-      if (MEDIA.walkinVideo && video && video.readyState >= 2 && video.videoWidth > 0) {
-        drawCoverSource(ctx, video, video.videoWidth, video.videoHeight, w, h, 1, 1);
-        drawVignette(ctx, w, h);
-        return;
-      }
+      if (p <= 0.5) {
+        const t1 = clamp(p / 0.5, 0, 1);
+        drawCover(ctx, starterImgRef.current, w, h, 1 + t1 * 0.38, 1, 0.5, 0.55);
 
-      const imgs = imagesRef.current;
-      const count = imgs.length;
-      if (count === 0) return;
-
-      if (count === 1) {
-        const img = imgs[0];
-        if (img?.complete && img.naturalWidth > 0) {
-          drawCoverSource(ctx, img, img.naturalWidth, img.naturalHeight, w, h, 1 + p * 0.25, 1);
+        const midAlpha = smoothstep(0.2, 0.5, p);
+        if (midAlpha > 0.001) {
+          drawCover(ctx, midpointImgRef.current, w, h, 0.94 + 0.06 * midAlpha, midAlpha, 0.5, 0.54);
         }
-        drawVignette(ctx, w, h);
-        return;
-      }
-
-      const scaled = p * (count - 1);
-      const seg = Math.min(Math.floor(scaled), count - 2);
-      const t = clamp(scaled - seg, 0, 1);
-
-      const outImg = imgs[seg];
-      const inImg = imgs[seg + 1];
-      const ratio = SEG_RATIOS[seg] ?? 1.36;
-      const scaleOut = 1 + t * (ratio - 1);
-
-      if (outImg?.complete && outImg.naturalWidth > 0) {
-        drawCoverSource(ctx, outImg, outImg.naturalWidth, outImg.naturalHeight, w, h, scaleOut, 1);
-      }
-
-      const inAlpha = smoothstep(0.25, 0.8, t);
-      if (inAlpha > 0.001 && inImg?.complete && inImg.naturalWidth > 0) {
-        const scaleIn = scaleOut / ratio;
-        drawCoverSource(ctx, inImg, inImg.naturalWidth, inImg.naturalHeight, w, h, scaleIn, inAlpha);
+      } else {
+        const t2 = clamp((p - 0.5) / 0.38, 0, 1);
+        drawCover(ctx, midpointImgRef.current, w, h, 1 + t2 * 0.42, 1, 0.5, 0.54);
       }
 
       drawVignette(ctx, w, h);
     };
 
-    const syncMetrics = (p) => {
+    const syncStage = (p) => {
       if (cueRef.current) {
         cueRef.current.style.opacity = String(clamp(1 - p / 0.06, 0, 1));
       }
 
+      const video = videoRef.current;
+      if (video) {
+        const vAlpha = smoothstep(0.66, 0.88, p);
+        const vScale = 1.12 - 0.12 * vAlpha;
+        video.style.opacity = String(vAlpha);
+        video.style.transform = `scale(${vScale.toFixed(4)})`;
+
+        if (p >= 0.68 && video.paused) {
+          video.play().catch(() => {});
+        } else if (p < 0.6 && !video.paused) {
+          video.pause();
+        }
+      }
+
       const markOpacity = Math.round(clamp((p - 0.14) / 0.1, 0, 1) * 100) / 100;
-      const nextAtChair = p >= 0.88;
+      const nextAtChair = p >= 0.86;
       const prev = lastMetricsRef.current;
 
       if (Math.abs(markOpacity - prev.markOpacity) >= 0.01 || nextAtChair !== prev.atChair) {
@@ -152,30 +142,23 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       sizeRef.current = { w, h };
-      render(progressRef.current);
+      renderCanvas(progressRef.current);
     };
 
     resize();
 
-    const frames = MEDIA.walkinFrames || [];
-    imagesRef.current = frames.map((src) => {
+    const loadImg = (src) => {
       const img = new Image();
       img.decoding = 'async';
       img.onload = () => {
-        if (!disposed) render(progressRef.current);
+        if (!disposed) renderCanvas(progressRef.current);
       };
       img.src = src;
       return img;
-    });
-
-    const video = videoRef.current;
-    const onVideoLoaded = () => {
-      if (!disposed) render(progressRef.current);
     };
-    if (MEDIA.walkinVideo && video) {
-      video.addEventListener('loadeddata', onVideoLoaded);
-      video.addEventListener('seeked', onVideoLoaded);
-    }
+
+    starterImgRef.current = loadImg(MEDIA.heroStarter);
+    midpointImgRef.current = loadImg(MEDIA.heroMidpoint);
 
     const st = ScrollTrigger.create({
       trigger: trackEl,
@@ -185,21 +168,15 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
       onUpdate: (self) => {
         const p = clamp(self.progress, 0, 1);
         progressRef.current = p;
-
-        if (MEDIA.walkinVideo && video && Number.isFinite(video.duration) && video.duration > 0) {
-          const targetTime = p * video.duration;
-          if (Math.abs(video.currentTime - targetTime) > 0.016) {
-            video.currentTime = targetTime;
-          }
-        }
-
-        render(p);
-        syncMetrics(p);
+        renderCanvas(p);
+        syncStage(p);
       },
     });
 
-    syncMetrics(st.progress || 0);
-    render(st.progress || 0);
+    const initialP = clamp(st.progress || 0, 0, 1);
+    progressRef.current = initialP;
+    renderCanvas(initialP);
+    syncStage(initialP);
 
     window.addEventListener('resize', resize);
 
@@ -207,10 +184,6 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
       disposed = true;
       st.kill();
       window.removeEventListener('resize', resize);
-      if (MEDIA.walkinVideo && video) {
-        video.removeEventListener('loadeddata', onVideoLoaded);
-        video.removeEventListener('seeked', onVideoLoaded);
-      }
     };
   }, []);
 
@@ -219,16 +192,17 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
       <div id="stage" ref={stageRef} className="sticky top-0 h-screen w-full overflow-hidden bg-[#0F141E]">
         <canvas ref={canvasRef} className="absolute inset-0 w-full h-full block" />
 
-        {MEDIA.walkinVideo && (
-          <video
-            ref={videoRef}
-            src={MEDIA.walkinVideo}
-            muted
-            playsInline
-            preload="auto"
-            className="hidden"
-          />
-        )}
+        <video
+          ref={videoRef}
+          src={MEDIA.chairVideo}
+          poster={MEDIA.chairPoster}
+          muted
+          loop
+          playsInline
+          preload="auto"
+          style={{ opacity: 0, transform: 'scale(1.12)' }}
+          className="absolute inset-0 w-full h-full object-cover pointer-events-none will-change-transform"
+        />
 
         {/* Scroll cue */}
         <div
@@ -259,26 +233,6 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
             atChair ? 'opacity-100' : 'opacity-0'
           }`}
         />
-
-        {/* Ambient rising hot-towel steam mist over center chair */}
-        <div
-          aria-hidden="true"
-          className={`absolute left-1/2 top-[42%] -translate-x-1/2 w-56 h-56 z-10 pointer-events-none transition-opacity duration-1000 ${
-            atChair ? 'opacity-100' : 'opacity-0'
-          }`}
-        >
-          <span
-            className="absolute left-[28%] bottom-4 w-24 h-36 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(241,238,232,0.75)_0%,rgba(241,238,232,0)_72%)] blur-xl animate-[steamRise_5.5s_ease-in-out_infinite]"
-          />
-          <span
-            style={{ animationDelay: '1.8s' }}
-            className="absolute left-[18%] bottom-2 w-20 h-32 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(210,166,90,0.45)_0%,rgba(241,238,232,0)_72%)] blur-xl animate-[steamRise_6.2s_ease-in-out_infinite]"
-          />
-          <span
-            style={{ animationDelay: '3.2s' }}
-            className="absolute left-[46%] bottom-6 w-20 h-28 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(241,238,232,0.65)_0%,rgba(241,238,232,0)_72%)] blur-xl animate-[steamRise_5.8s_ease-in-out_infinite]"
-          />
-        </div>
 
         {/* Arrival payoff */}
         <div

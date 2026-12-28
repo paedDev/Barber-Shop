@@ -18,12 +18,21 @@ npm.cmd run build
 npm.cmd run lint
 ```
 
-## Swapping Photos or Walk-In Video
+## Media Assets
 
-All media paths are centralized in `src/config/media.js` and served from `public/images/`:
+All asset paths are centralized in `src/config/media.js`:
 
-- **Brand Emblem**: replace `public/images/logo-emblem.jpg`
-- **Walk-In Scroll Sequence** (16:9 frames): replace `public/images/walkin/frame-01-street.jpg` through `frame-04-chair.jpg` (or add more frames to `MEDIA.walkinFrames`)
-- **Optional Walk-In Video**: place an MP4/WebM file in `public/` (e.g. `public/video/walkin.mp4`) and set `MEDIA.walkinVideo = '/video/walkin.mp4'` in `src/config/media.js`
-- **Story Photo**: replace `public/images/story-shave.jpg`
-- **Hairstyle Lookbook** (3:4 portraits): replace the images in `public/images/cuts/` (`slick-back`, `buzz-cut`, `modern-mullet`, `curly-top`) and update extensions in `src/config/media.js` if needed
+| Key (`MEDIA`) | Path | Role |
+| --- | --- | --- |
+| `logo` | `public/images/logo-emblem.jpg` | Brand emblem (navbar, menu, booking, footer) |
+| `heroStarter` | `public/images/walkin/frame-01-street.jpg` | Hero Layer 1 — street storefront |
+| `heroMidpoint` | `public/images/walkin/hero-02-midpoint.jpg` | Hero Layer 2 — interior walk-in midpoint |
+| `chairVideo` | `public/videos/chair-loop.mp4` | Hero Layer 3 — looping chair arrival video |
+| `chairPoster` | `public/images/walkin/chair-poster.jpg` | Hero Layer 3 — video poster frame |
+| `storyImage` | `public/images/story-shave.jpg` | Story section editorial photo |
+| `cuts.slickBack` | `public/images/cuts/slick-back.jpg` | Hairstyle lookbook — Slick back |
+| `cuts.buzzCut` | `public/images/cuts/buzz-cut.jpg` | Hairstyle lookbook — Buzz cut |
+| `cuts.modernMullet` | `public/images/cuts/modern-mullet.jpg` | Hairstyle lookbook — Modern mullet |
+| `cuts.curlyTop` | `public/images/cuts/curly-top.jpg` | Hairstyle lookbook — Curly top |
+
+To swap any asset, replace the file at the path above or update its entry in `src/config/media.js`.
