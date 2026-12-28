@@ -12,14 +12,14 @@ const smoothstep = (edge0, edge1, x) => {
   return t * t * (3 - 2 * t);
 };
 
-// 1.042 base overscan guarantees zero edge seams even when incoming frame starts at scale 0.96
-const COVER_OVERSCAN = 1.042;
+// Optical-dolly focal point and consecutive zoom ratios matching walkin frame crops (1.35x, 1.85x, 2.55x)
 const VANISH_X = 0.5;
-const VANISH_Y = 0.52;
+const VANISH_Y = 0.57;
+const SEG_RATIOS = [1.35, 1.3704, 1.3784];
 
 function drawCoverSource(ctx, src, srcW, srcH, viewW, viewH, scale, alpha) {
   if (!srcW || !srcH || alpha <= 0.001) return;
-  const baseScale = Math.max(viewW / srcW, viewH / srcH) * COVER_OVERSCAN;
+  const baseScale = Math.max(viewW / srcW, viewH / srcH);
   const drawW = srcW * baseScale * scale;
   const drawH = srcH * baseScale * scale;
   const dx = viewW * VANISH_X - drawW * VANISH_X;
@@ -108,16 +108,17 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
 
       const outImg = imgs[seg];
       const inImg = imgs[seg + 1];
+      const ratio = SEG_RATIOS[seg] ?? 1.36;
+      const scaleOut = 1 + t * (ratio - 1);
 
       if (outImg?.complete && outImg.naturalWidth > 0) {
-        const outScale = 1 + t * 0.34;
-        drawCoverSource(ctx, outImg, outImg.naturalWidth, outImg.naturalHeight, w, h, outScale, 1);
+        drawCoverSource(ctx, outImg, outImg.naturalWidth, outImg.naturalHeight, w, h, scaleOut, 1);
       }
 
-      const inAlpha = smoothstep(0.15, 0.92, t);
+      const inAlpha = smoothstep(0.25, 0.8, t);
       if (inAlpha > 0.001 && inImg?.complete && inImg.naturalWidth > 0) {
-        const inScale = 0.96 + t * 0.04;
-        drawCoverSource(ctx, inImg, inImg.naturalWidth, inImg.naturalHeight, w, h, inScale, inAlpha);
+        const scaleIn = scaleOut / ratio;
+        drawCoverSource(ctx, inImg, inImg.naturalWidth, inImg.naturalHeight, w, h, scaleIn, inAlpha);
       }
 
       drawVignette(ctx, w, h);
@@ -129,7 +130,7 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
       }
 
       const markOpacity = Math.round(clamp((p - 0.14) / 0.1, 0, 1) * 100) / 100;
-      const nextAtChair = p >= 0.94;
+      const nextAtChair = p >= 0.88;
       const prev = lastMetricsRef.current;
 
       if (Math.abs(markOpacity - prev.markOpacity) >= 0.01 || nextAtChair !== prev.atChair) {

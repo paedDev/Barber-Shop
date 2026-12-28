@@ -43,7 +43,7 @@ export default function App() {
 
     const st = ScrollTrigger.create({
       trigger: sheetEl,
-      start: 'top 44px',
+      start: 'top 80px',
       onEnter: () => setNavLight(true),
       onLeaveBack: () => setNavLight(false),
     });

@@ -27,47 +27,32 @@ function makeRefCode() {
   return `BDM-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
-export default function BookingDrawer({
-  open,
+function resolveInitialSelection(initialTierId, initialServiceIds) {
+  const tier = TIERS.find((t) => t.id === initialTierId) || TIERS[0];
+  const validIds = (initialServiceIds || []).filter((id) =>
+    tier.services.some((s) => s.id === id)
+  );
+  return {
+    tierId: tier.id,
+    serviceIds: validIds.length ? validIds : [tier.services[0].id],
+  };
+}
+
+function BookingDrawerBody({
   initialTierId,
   initialServiceIds,
   initialNote,
   onClose,
 }) {
-  const [tierId, setTierId] = useState(TIERS[0].id);
-  const [serviceIds, setServiceIds] = useState([TIERS[0].services[0].id]);
+  const initial = resolveInitialSelection(initialTierId, initialServiceIds);
+  const [tierId, setTierId] = useState(initial.tierId);
+  const [serviceIds, setServiceIds] = useState(initial.serviceIds);
   const [date, setDate] = useState(getTomorrowDateString);
   const [timeSlot, setTimeSlot] = useState(TIME_SLOTS[1] || TIME_SLOTS[0]);
   const [guestName, setGuestName] = useState('');
   const [guestPhone, setGuestPhone] = useState('');
-  const [styleNote, setStyleNote] = useState('');
+  const [styleNote, setStyleNote] = useState(() => initialNote || '');
   const [confirmation, setConfirmation] = useState(null);
-
-  useEffect(() => {
-    if (!open) return;
-
-    const resolvedTier =
-      TIERS.find((t) => t.id === initialTierId) || TIERS[0];
-    const validIds = (initialServiceIds || []).filter((id) =>
-      resolvedTier.services.some((s) => s.id === id)
-    );
-
-    setTierId(resolvedTier.id);
-    setServiceIds(
-      validIds.length ? validIds : [resolvedTier.services[0].id]
-    );
-    setStyleNote(initialNote || '');
-    setConfirmation(null);
-  }, [open, initialTierId, initialServiceIds, initialNote]);
-
-  useEffect(() => {
-    if (!open) return;
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') onClose?.();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [open, onClose]);
 
   const activeTier = useMemo(
     () => TIERS.find((t) => t.id === tierId) || TIERS[0],
@@ -144,58 +129,7 @@ export default function BookingDrawer({
     setStyleNote('');
   };
 
-  return (
-    <div
-      aria-hidden={!open}
-      className={`fixed inset-0 z-50 transition-opacity duration-300 ${
-        open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-      }`}
-    >
-      {/* Backdrop */}
-      <div
-        onClick={() => onClose?.()}
-        className="absolute inset-0 bg-black/65 backdrop-blur-xs"
-      />
-
-      {/* Slide-over Panel */}
-      <aside
-        role="dialog"
-        aria-modal="true"
-        aria-label="Book your chair"
-        className={`relative w-full max-w-[460px] ml-auto h-full bg-[#0F141E] text-[#F1EEE8] border-l border-[#D2A65A]/20 flex flex-col transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
-          open ? 'translate-x-0' : 'translate-x-full'
-        }`}
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-6 py-5 border-b border-[#F1EEE8]/10 shrink-0">
-          <div className="flex items-center gap-3">
-            <img
-              src={MEDIA.logo}
-              alt={SHOP.name}
-              className="w-9 h-9 object-cover rounded-sm border border-[#D2A65A]/30"
-            />
-            <div>
-              <h2 className="font-wide font-extrabold text-base md:text-lg tracking-[0.1em] text-[#F1EEE8]">
-                BOOK YOUR CHAIR
-              </h2>
-              <p className="text-[11px] text-[#D2A65A] tracking-[0.06em]">
-                {SHOP.address}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => onClose?.()}
-            aria-label="Close booking drawer"
-            className="p-2 text-[#F1EEE8]/75 hover:text-[#D2A65A] transition-colors cursor-pointer"
-          >
-            <X className="w-5 h-5" />
-          </button>
-        </div>
-
-        {/* Body */}
-        {confirmation ? (
+  return confirmation ? (
           <div className="flex-1 overflow-y-auto px-6 py-8 flex flex-col items-center">
             <div className="w-full max-w-[340px] drop-shadow-[0_18px_30px_rgba(0,0,0,0.45)]">
               <div className="bg-[#F7F4ED] text-[#141821] font-mono-receipt text-[13px] px-6 pt-7 pb-9 receipt-serrated">
@@ -508,7 +442,87 @@ export default function BookingDrawer({
               </button>
             </div>
           </form>
-        )}
+  );
+}
+
+export default function BookingDrawer({
+  open,
+  initialTierId,
+  initialServiceIds,
+  initialNote,
+  onClose,
+}) {
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [open, onClose]);
+
+  const bodyKey = open
+    ? `open:${initialTierId || ''}:${(initialServiceIds || []).join(',')}:${initialNote || ''}`
+    : 'closed';
+
+  return (
+    <div
+      aria-hidden={!open}
+      className={`fixed inset-0 z-50 transition-opacity duration-300 ${
+        open ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+      }`}
+    >
+      {/* Backdrop */}
+      <div
+        onClick={() => onClose?.()}
+        className="absolute inset-0 bg-black/65 backdrop-blur-xs"
+      />
+
+      {/* Slide-over Panel */}
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="Book your chair"
+        className={`relative w-full max-w-[460px] ml-auto h-full bg-[#0F141E] text-[#F1EEE8] border-l border-[#D2A65A]/20 flex flex-col transition-transform duration-500 ease-[cubic-bezier(.22,1,.36,1)] ${
+          open ? 'translate-x-0' : 'translate-x-full'
+        }`}
+      >
+        {/* Header */}
+        <div className="flex items-center justify-between gap-3 px-6 py-5 border-b border-[#F1EEE8]/10 shrink-0">
+          <div className="flex items-center gap-3">
+            <img
+              src={MEDIA.logo}
+              alt={SHOP.name}
+              className="w-9 h-9 object-cover rounded-sm border border-[#D2A65A]/30"
+            />
+            <div>
+              <h2 className="font-wide font-extrabold text-base md:text-lg tracking-[0.1em] text-[#F1EEE8]">
+                BOOK YOUR CHAIR
+              </h2>
+              <p className="text-[11px] text-[#D2A65A] tracking-[0.06em]">
+                {SHOP.address}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => onClose?.()}
+            aria-label="Close booking drawer"
+            className="p-2 text-[#F1EEE8]/75 hover:text-[#D2A65A] transition-colors cursor-pointer"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <BookingDrawerBody
+          key={bodyKey}
+          initialTierId={initialTierId}
+          initialServiceIds={initialServiceIds}
+          initialNote={initialNote}
+          onClose={onClose}
+        />
       </aside>
     </div>
   );
