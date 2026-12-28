@@ -92,12 +92,16 @@ export default function StorySection({ onOpenBooking }) {
       </div>
 
       <div className="relative overflow-hidden bg-[#1d1f24] aspect-[1532/1248] w-full">
-        <img
+        <div
           ref={imgRef}
-          src={MEDIA.storyImage}
-          alt="Barberya de Manila hot-towel straight-razor shave"
-          className="w-full h-full object-cover scale-105 will-change-transform"
-        />
+          className="absolute -inset-y-[10%] inset-x-0 will-change-transform"
+        >
+          <img
+            src={MEDIA.storyImage}
+            alt="Barberya de Manila hot-towel straight-razor shave"
+            className="w-full h-full object-cover"
+          />
+        </div>
       </div>
     </section>
   );

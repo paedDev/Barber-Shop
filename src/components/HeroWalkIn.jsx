@@ -211,15 +211,18 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
 
         <video
           ref={videoRef}
-          src={MEDIA.chairVideo}
           poster={MEDIA.chairPoster}
+          autoPlay
           muted
           loop
           playsInline
           preload="auto"
           style={{ opacity: 0, transform: 'scale(1.12)' }}
           className="absolute inset-0 w-full h-full object-cover pointer-events-none will-change-transform"
-        />
+        >
+          <source src={MEDIA.chairVideoWebm} type="video/webm" />
+          <source src={MEDIA.chairVideo} type="video/mp4" />
+        </video>
 
         {/* Scroll cue */}
         <div

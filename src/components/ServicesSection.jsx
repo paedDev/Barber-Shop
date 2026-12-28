@@ -64,13 +64,17 @@ export default function ServicesSection({ onSelectCut }) {
             onClick={() => onSelectCut?.(cut.title)}
             className="group text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-[#B8893A] cursor-pointer"
           >
-            <div className="aspect-[268/318] overflow-hidden bg-[#9a9a98] w-full">
-              <img
+            <div className="relative aspect-[268/318] overflow-hidden bg-[#9a9a98] w-full">
+              <div
                 data-cut-img
-                src={MEDIA.cuts[cut.key]}
-                alt={cut.title}
-                className="w-full h-full object-cover scale-[1.18] transition-transform duration-700 group-hover:scale-[1.22] will-change-transform"
-              />
+                className="absolute -inset-y-[10%] inset-x-0 will-change-transform"
+              >
+                <img
+                  src={MEDIA.cuts[cut.key]}
+                  alt={cut.title}
+                  className="w-full h-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
+                />
+              </div>
             </div>
 
             <h3 className="mt-3 font-wide font-black text-lg md:text-[22px] leading-tight text-[#141821] group-hover:text-[#B8893A] transition-colors">

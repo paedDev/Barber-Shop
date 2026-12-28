@@ -3,6 +3,7 @@ export const MEDIA = {
   heroStarter: '/images/walkin/frame-01-street.jpg',
   heroMidpoint: '/images/walkin/hero-02-midpoint.jpg',
   chairVideo: '/videos/chair-loop.mp4',
+  chairVideoWebm: '/videos/chair-loop.webm',
   chairPoster: '/images/walkin/chair-poster.jpg',
   storyImage: '/images/story-shave.jpg',
   cuts: {
