@@ -1,0 +1,129 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #141821;
+  --dark: #0F141E;
+  --mid: #433A2D;
+  --brass: #B8893A;
+  --brass-hi: #D2A65A;
+  --bone: #F1EEE8;
+  --paper: #F7F4ED;
+  --cream: #F1EEE8;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --u: calc(100vw / 1440);
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --u: calc(100vw / 1000);
+  }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --u: calc(100vw / 420);
+  }
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--dark);
+    color: var(--bone);
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  html {
+    overflow-x: clip;
+  }
+
+  button {
+    cursor: pointer;
+  }
+}
+
+.font-wide {
+  font-family: 'Archivo', sans-serif;
+  font-stretch: 125%;
+  font-variation-settings: 'wdth' 125;
+  text-transform: uppercase;
+}
+
+.font-editorial {
+  font-family: 'Instrument Serif', Georgia, serif;
+}
+
+.font-mono-receipt {
+  font-family: 'DM Mono', monospace;
+}
+
+.receipt-serrated {
+  mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+  -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
+}
+
+.calc-housing {
+  position: relative;
+  background: linear-gradient(#22252c, #121419);
+}
+
+.calc-housing::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: -3px;
+  height: 6px;
+  border-radius: 999px;
+  background: #05060a;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.85);
+  pointer-events: none;
+}
+
+.calc-lcd {
+  background: linear-gradient(#C3C8B6, #AEB4A0);
+  color: #1d2117;
+}
+
+.calc-key {
+  background: linear-gradient(#F4F0E7, #DDD7CA);
+  color: #1c1f26;
+  box-shadow: 0 2px 0 #8d8778;
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease;
+}
+
+.calc-key:hover {
+  filter: brightness(1.03);
+}
+
+.calc-key:active {
+  transform: translateY(2px);
+  box-shadow: 0 0 0 #8d8778;
+}
+
+@keyframes nudge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+@keyframes steamRise {
+  0% {
+    transform: translate3d(0, 12px, 0) scale(0.92);
+    opacity: 0;
+  }
+  35% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate3d(0, -48px, 0) scale(1.18);
+    opacity: 0;
+  }
+}
