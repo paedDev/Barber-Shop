@@ -113,6 +113,8 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
         video.style.transform = `scale(${vScale.toFixed(4)})`;
 
         if (p >= 0.68 && video.paused) {
+          video.defaultMuted = true;
+          video.muted = true;
           video.play().catch(() => {});
         } else if (p < 0.6 && !video.paused) {
           video.pause();
@@ -160,6 +162,20 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
     starterImgRef.current = loadImg(MEDIA.heroStarter);
     midpointImgRef.current = loadImg(MEDIA.heroMidpoint);
 
+    const videoEl = videoRef.current;
+    const onCanPlay = () => {
+      if (videoEl && progressRef.current >= 0.68 && videoEl.paused) {
+        videoEl.defaultMuted = true;
+        videoEl.muted = true;
+        videoEl.play().catch(() => {});
+      }
+    };
+    if (videoEl) {
+      videoEl.defaultMuted = true;
+      videoEl.muted = true;
+      videoEl.addEventListener('canplay', onCanPlay);
+    }
+
     const st = ScrollTrigger.create({
       trigger: trackEl,
       start: 'top top',
@@ -184,6 +200,7 @@ export default function HeroWalkIn({ onOpenBooking, onNavigate, onScrollMetrics 
       disposed = true;
       st.kill();
       window.removeEventListener('resize', resize);
+      videoEl?.removeEventListener('canplay', onCanPlay);
     };
   }, []);
 

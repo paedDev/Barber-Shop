@@ -69,7 +69,7 @@ export default function ServicesSection({ onSelectCut }) {
                 data-cut-img
                 src={MEDIA.cuts[cut.key]}
                 alt={cut.title}
-                className="w-full h-full object-cover scale-[1.08] transition-transform duration-700 group-hover:scale-[1.12] will-change-transform"
+                className="w-full h-full object-cover scale-[1.18] transition-transform duration-700 group-hover:scale-[1.22] will-change-transform"
               />
             </div>
 
